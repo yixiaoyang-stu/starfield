@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070e">
+  <meta name="description" content="星野 STARFIELD：用双手拉近星海。支持摄像头手势、鼠标与触屏的交互式立体星空。">
+  <title>星野 STARFIELD · 把宇宙握在手心</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <canvas id="universe" aria-label="可旋转、缩放的立体星空；也可使用右侧按钮或键盘控制"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="crosshair" aria-hidden="true"><i></i><i></i></div>
+  <div id="interface">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="星野首页"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2v36M2 20h36M7 7l26 26M7 33 33 7"/><circle cx="20" cy="20" r="11"/></svg><span>星野<small>STARFIELD</small></span></a>
+      <div class="top-caption"><span class="tiny-dot"></span>一个属于你的微小宇宙</div>
+      <nav aria-label="网站操作">
+        <button id="helpBtn" class="icon-btn" aria-label="使用指南" title="使用指南">?</button>
+        <button id="fullscreenBtn" class="icon-btn" aria-label="进入全屏" title="全屏（F）"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+        <a class="github-link" href="https://github.com/yixiaoyang-stu/starfield" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1-4-2-5-2m10 5v-4a3.5 3.5 0 0 0-1-3c3-.3 6-1.5 6-6a4.7 4.7 0 0 0-1.3-3.3A4.2 4.2 0 0 0 17.6 2S16.4 1.7 14 3.3a12.7 12.7 0 0 0-6 0C5.6 1.7 4.4 2 4.4 2a4.2 4.2 0 0 0-.1 3.7A4.7 4.7 0 0 0 3 9c0 4.5 3 5.7 6 6a3.5 3.5 0 0 0-1 3v4"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro" aria-label="星野介绍">
+        <p class="eyebrow"><span></span>THE UNIVERSE, WITHIN REACH</p>
+        <h1>把宇宙<br>握在手心<span>。</span></h1>
+        <p class="intro-copy">让手势成为引力，<br>漫游一片无垠星海。</p>
+        <button id="introCameraBtn" class="text-cta">开启手势探索 <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <aside class="control-panel glass" aria-label="观测控制台">
+        <div class="panel-heading"><span class="eyebrow">OBSERVATORY</span><span class="live-badge"><i></i>实时渲染</span></div>
+        <h2>观测控制台</h2>
+        <div class="control-group gesture-group">
+          <div class="label-row"><span>交互模式</span><span id="modeLabel" class="muted">鼠标 / 触控</span></div>
+          <button id="cameraBtn" class="primary-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v6c0 5-3 7-7 7-3 0-5-2-6-4l-3-5a1.5 1.5 0 0 1 2.5-1.5L8 13Z"/></svg><span id="cameraBtnLabel">开启手势</span><span aria-hidden="true">↗</span></button>
+          <p class="privacy-note"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>画面仅在本机处理，不上传</p>
+          <p id="cameraStatus" class="camera-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="control-group">
+          <div class="label-row"><label for="zoomRange">观测倍率</label><output id="zoomValue" for="zoomRange">1.00×</output></div>
+          <div class="zoom-controls"><button id="zoomOut" class="small-btn" aria-label="缩小星空">−</button><input id="zoomRange" type="range" min="-1.6" max="2.5" step="0.01" value="0" aria-label="观测倍率"><button id="zoomIn" class="small-btn" aria-label="放大星空">＋</button></div>
+          <div class="range-endpoints"><span>远眺</span><span>靠近</span></div>
+        </div>
+        <div class="control-group">
+          <div class="label-row"><label for="densityRange">星辰密度</label><output id="densityValue" for="densityRange">适中</output></div>
+          <input id="densityRange" type="range" min="0.25" max="1" step="0.01" value="0.72" aria-label="星辰密度">
+        </div>
+        <div class="switch-row"><label for="autoRotate">缓慢自转</label><input id="autoRotate" class="switch" type="checkbox" role="switch" checked></div>
+        <div class="panel-actions"><button id="resetBtn" class="secondary-btn"><span aria-hidden="true">↺</span> 复位视角</button><button id="hideBtn" class="secondary-btn" title="按 H 恢复界面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7Z"/><circle cx="12" cy="12" r="3"/></svg>沉浸</button></div>
+      </aside>
+
+      <section id="cameraCard" class="camera-card glass" aria-label="手势摄像头预览" hidden>
+        <div class="camera-preview"><video id="webcam" autoplay playsinline muted aria-label="本机摄像头画面"></video><canvas id="handOverlay" aria-hidden="true"></canvas><div id="previewPlaceholder">将双手放入画面</div><span class="local-label"><i></i>LOCAL ONLY</span></div>
+        <div class="camera-card-foot"><span id="gestureLabel" role="status">等待双手</span><button id="recalibrateBtn" title="以当前手的位置重新校准">重新校准</button></div>
+      </section>
+
+      <div class="scene-coordinate" aria-hidden="true"><span id="sceneIndex">01 / 03</span><i></i><span id="sceneSubtitle">SPIRAL GALAXY</span></div>
+      <section class="bottom-dock" aria-label="星空场景">
+        <div class="scene-intro"><span class="eyebrow">CHOOSE YOUR SKY</span><p>此刻，想去哪里？</p></div>
+        <div class="scene-tabs" role="group" aria-label="选择场景">
+          <button class="scene-tab selected" data-scene="galaxy" aria-pressed="true"><span class="scene-icon galaxy-icon" aria-hidden="true">◎</span><span>银河漫游<small>GALAXY</small></span><i></i></button>
+          <button class="scene-tab" data-scene="deep" aria-pressed="false"><span class="scene-icon" aria-hidden="true">✧</span><span>深空星海<small>DEEP SPACE</small></span><i></i></button>
+          <button class="scene-tab" data-scene="nebula" aria-pressed="false"><span class="scene-icon" aria-hidden="true">❋</span><span>星云秘境<small>NEBULA</small></span><i></i></button>
+        </div>
+        <div class="observation-state"><span class="tiny-dot"></span><span id="observationStatus">宇宙正在缓慢流动</span><small>停一会儿，也很好。</small></div>
+      </section>
+    </main>
+
+    <footer><span>YIXIAOYANG · AN EXPERIMENT IN WONDER</span><div><span><kbd>拖动</kbd>旋转</span><span><kbd>滚轮</kbd>缩放</span><span><kbd>H</kbd>沉浸</span><span><kbd>?</kbd>指南</span></div><span>艺术化星空模拟</span></footer>
+  </div>
+  <button id="restoreBtn" class="restore-btn glass" hidden>✧ 显示界面 <kbd>H</kbd></button>
+  <div id="toast" class="toast glass" role="status" hidden></div>
+
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <form method="dialog"><button class="dialog-close icon-btn" aria-label="关闭指南">×</button></form>
+    <p class="eyebrow">A LITTLE GUIDE TO THE UNIVERSE</p><h2 id="helpTitle">伸出双手，靠近星空。</h2>
+    <p class="help-lead">点击「开启手势」并允许使用摄像头。让完整手掌出现在画面内，光线充足时识别更稳定。</p>
+    <div class="guide-grid"><div><span class="guide-symbol">← ✋　🤚 →</span><h3>双手拉开 · 放大</h3><p>两只手向两侧分开，拉近星海；缓慢合拢，退回远景。</p></div><div><span class="guide-symbol">👌 ↔</span><h3>单手也能缩放</h3><p>只出现一只手时，拇指和食指张开放大、捏拢缩小。先稳定一下再移动。</p></div></div>
+    <p class="guide-tip">手势丢失时画面停在当前倍率。切换单双手、重新入镜时会自动校准；也可点击「重新校准」。</p>
+    <div class="guide-mouse"><span>鼠标拖动旋转 · 滚轮缩放</span><span>触屏单指旋转 · 双指缩放</span><span>键盘 ＋ / − 缩放 · 方向键旋转 · R 复位 · F 全屏</span></div>
+    <p class="help-note">摄像头画面不录制、不上传。关闭手势会立即释放摄像头。网站为艺术化模拟，不代表真实位置、时间或星体尺度。</p>
+    <button id="helpCameraBtn" class="primary-btn">开始手势探索 <span>↗</span></button>
+  </dialog>
+  <noscript>请开启 JavaScript，以显示并操作星空。</noscript>
+</body>
+</html>
