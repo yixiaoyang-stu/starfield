@@ -63,7 +63,7 @@ class HandController {
       $('previewPlaceholder').hidden=true;this.setStatus('摄像头已就绪，正在加载本机手势识别…');
       const {FilesetResolver,HandLandmarker}=await import('./vision_bundle.mjs');
       if(session!==this.session)return;
-      const files=await FilesetResolver.forVisionTasks(new URL('.',import.meta.url).href);
+      const files=await FilesetResolver.forVisionTasks(new URL('.',import.meta.url).href.slice(0,-1));
       if(session!==this.session)return;
       const options={baseOptions:{modelAssetPath:new URL('./hand_landmarker.task',import.meta.url).href,delegate:'GPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.55,minTrackingConfidence:.55};
       let model;
